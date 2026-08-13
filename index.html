@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Practice">
+<title>5-Day Practice</title>
+<style>
+  :root{
+    --plum:#3d2b40;--deep:#291c2c;--sage:#7b9080;--rose:#c07a6e;
+    --mist:#f3eef0;--cream:#faf7f4;--ink:#2b2429;--muted:#8a7d84;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    background:var(--cream);color:var(--ink);
+    padding-bottom:calc(90px + env(safe-area-inset-bottom));
+  }
+  header{
+    background:linear-gradient(160deg,var(--deep) 0%,var(--plum) 55%,var(--sage) 145%);
+    color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;
+    border-radius:0 0 22px 22px;
+  }
+  header h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+  header p{font-size:.82rem;opacity:.85;margin-top:5px;line-height:1.45}
+  .breath{display:inline-block;margin-top:10px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:.74rem;font-weight:600}
+  .kit{margin:14px 16px 0;background:var(--mist);border-radius:14px;padding:10px 14px;
+    font-size:.76rem;line-height:1.5;color:#5f5259}
+  .kit b{color:var(--plum)}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:none;border-radius:14px;padding:10px 14px;background:#fff;color:var(--muted);
+    font-weight:700;font-size:.8rem;box-shadow:0 1px 3px rgba(61,43,64,.1);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;font-family:inherit}
+  .tab small{font-size:.62rem;font-weight:600;opacity:.75}
+  .tab.active{background:var(--plum);color:#fff}
+  .panel{display:none;padding:10px 16px 0}
+  .panel.active{display:block}
+  .daytitle{font-size:.95rem;font-weight:800;color:var(--plum);margin:8px 2px 2px}
+  .daysub{font-size:.76rem;color:var(--muted);margin:0 2px 12px}
+  .card{background:#fff;border-radius:18px;box-shadow:0 1px 4px rgba(61,43,64,.09);margin-bottom:12px;overflow:hidden}
+  .card .figwrap{background:var(--mist);display:flex;justify-content:center;padding:10px 0 4px}
+  .card svg{width:220px;height:110px;display:block}
+  .card .body{padding:12px 16px 14px}
+  .card h3{font-size:1rem;font-weight:800;color:var(--plum)}
+  .card .cue{font-size:.85rem;line-height:1.5;color:#544a50;margin-top:4px}
+  .chip{display:inline-block;margin-top:8px;margin-right:5px;font-size:.68rem;font-weight:700;
+    color:var(--rose);background:#f7ebe8;border-radius:999px;padding:3px 10px}
+  .chip.band{color:var(--sage);background:#eaf0ea}
+  .safety{margin:6px 16px 20px;background:#fff;border-radius:18px;border-left:4px solid var(--rose);
+    padding:14px 16px;box-shadow:0 1px 4px rgba(61,43,64,.09)}
+  .safety h3{font-size:.85rem;color:var(--rose);font-weight:800;margin-bottom:6px}
+  .safety li{font-size:.8rem;line-height:1.55;color:#544a50;margin-left:16px;margin-bottom:4px}
+  .tracker{margin:6px 16px 14px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 4px rgba(61,43,64,.09)}
+  .trackhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .trackhead h3{font-size:.95rem;font-weight:800;color:var(--plum)}
+  .trackhead span{font-size:.78rem;font-weight:700;color:var(--sage)}
+  .weekrow{display:flex;gap:6px;justify-content:space-between}
+  .daybtn{flex:1;aspect-ratio:1/1.15;border:1.5px solid #e6dee2;border-radius:14px;background:var(--cream);
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:inherit}
+  .daybtn .d{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .daybtn .m{font-size:1.05rem;line-height:1;color:#d8ccd2}
+  .daybtn.done{background:var(--sage);border-color:var(--sage)}
+  .daybtn.done .d{color:rgba(255,255,255,.85)}
+  .daybtn.done .m{color:#fff}
+  .daybtn.today{border-color:var(--rose);border-width:2px}
+  .streak{font-size:.78rem;color:var(--muted);margin-top:10px;min-height:1em}
+  .clearweek{margin-top:10px;width:100%;border:none;border-radius:12px;background:var(--mist);
+    color:var(--plum);font-weight:700;font-size:.8rem;padding:10px;cursor:pointer;font-family:inherit}
+  .timerbar{position:fixed;left:0;right:0;bottom:0;background:var(--plum);color:#fff;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;
+    border-radius:18px 18px 0 0;box-shadow:0 -4px 16px rgba(41,28,44,.35)}
+  .timerbar .time{font-variant-numeric:tabular-nums;font-size:1.7rem;font-weight:800;min-width:74px}
+  .timerbar .phase{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+  .timerbar .info{flex:1}
+  .timerbar .round{font-size:.72rem;opacity:.7;margin-top:2px}
+  .tbtn{border:none;border-radius:999px;font-weight:800;font-size:.85rem;padding:12px 20px;cursor:pointer;font-family:inherit}
+  .tbtn.start{background:var(--rose);color:#fff}
+  .tbtn.reset{background:rgba(255,255,255,.15);color:#fff;padding:12px 14px}
+  body.work .timerbar{background:var(--sage)}
+  body.rest .timerbar{background:var(--rose)}
+</style>
+</head>
+<body>
+<header>
+  <h1>5-Day Practice</h1>
+  <p>30 min max &middot; yoga, pilates &amp; bands &middot; 3 rounds of 45s hold / 15s rest.<br>Move with your breath &mdash; long exhales, never force a stretch.</p>
+  <span class="breath">Core-focused &middot; plank-forward &middot; no push-ups</span>
+</header>
+
+<div class="kit"><b>What you need:</b> a mat, a <b>light loop band</b> (for hips and glutes) and a <b>long resistance band</b> (for rows and presses). A wall or chair helps with balance poses.</div>
+
+<nav class="tabs" id="tabs"></nav>
+<main id="panels"></main>
+
+<section class="tracker">
+  <div class="trackhead"><h3>This week</h3><span id="weekcount">0 / 5 days</span></div>
+  <div class="weekrow" id="weekrow"></div>
+  <div class="streak" id="streaklbl"></div>
+  <button class="clearweek" id="clearWeek">Start a new week</button>
+</section>
+
+<section class="safety">
+  <h3>Practice notes</h3>
+  <ul>
+    <li>Keep breathing through every hold — no breath-holding, especially in planks.</li>
+    <li>Sharp pain means stop. A deep stretch is fine; a pinch or twinge is not.</li>
+    <li>Drop to forearms or knees in any plank rather than letting hips sag.</li>
+    <li>Progress by holding longer or using a heavier band, not by rushing.</li>
+    <li>This is a general plan — adjust for any injuries, and check with a doctor or physical therapist first if you're recovering from something, pregnant, or postpartum.</li>
+  </ul>
+</section>
+
+<div class="timerbar">
+  <div class="time" id="clock">45</div>
+  <div class="info">
+    <div class="phase" id="phase">Ready</div>
+    <div class="round" id="roundlbl">45s hold / 15s rest &middot; tap start</div>
+  </div>
+  <button class="tbtn reset" id="resetBtn">&#8634;</button>
+  <button class="tbtn start" id="startBtn">Start</button>
+</div>
+
+<script>
+var PLUM="#3d2b40",ROSE="#c07a6e",SAGE="#7b9080",GRAY="#cfc4ca";
+function W(inner){return '<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><line x1="6" y1="72" x2="114" y2="72" stroke="'+GRAY+'" stroke-width="2" stroke-linecap="round"/>'+inner+'</svg>';}
+function L(x1,y1,x2,y2,c,w){c=c||PLUM;w=w||3;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';}
+function H(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="none" stroke="'+PLUM+'" stroke-width="2.5"/>';}
+function C(x1,y1,cx,cy,x2,y2){return '<path d="M'+x1+' '+y1+' Q'+cx+' '+cy+' '+x2+' '+y2+'" fill="none" stroke="'+PLUM+'" stroke-width="3" stroke-linecap="round"/>';}
+function B(x1,y1,x2,y2){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+SAGE+'" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>';}
+function A(x1,y1,x2,y2){var a=Math.atan2(y2-y1,x2-x1);var s=L(x1,y1,x2,y2,ROSE,2);var i;for(i=0;i<2;i++){var da=i?-2.6:2.6;s+=L(x2,y2,x2+8*Math.cos(a+da),y2+8*Math.sin(a+da),ROSE,2);}return s;}
+function g(y){return 72-y;}
+
+var FIGS={
+ forearm_plank:W(H(22,g(26))+L(28,g(24),64,g(18))+L(64,g(18),102,g(4))+L(32,g(22),30,g(2))+L(30,g(2),50,g(2))),
+ high_plank:W(H(22,g(28))+L(28,g(26),64,g(20))+L(64,g(20),102,g(4))+L(34,g(24),34,g(0))),
+ side_plank:W(H(26,g(30))+L(30,g(26),64,g(16))+L(64,g(16),96,g(6))+L(34,g(24),32,g(0))+L(32,g(0),46,g(0))+A(50,g(28),50,g(42))),
+ plank_taps:W(H(24,g(30))+L(30,g(28),66,g(20))+L(66,g(20),100,g(2))+L(36,g(26),36,g(0))+L(34,g(27),26,g(34))+A(52,g(30),52,g(42))),
+ plank_reach:W(H(22,g(26))+L(28,g(24),64,g(18))+L(64,g(18),102,g(4))+L(32,g(22),30,g(2))+L(30,g(2),48,g(2))+L(30,g(24),8,g(32))+A(6,g(38),18,g(44))),
+ bird_dog:W(H(26,g(30))+L(32,g(28),68,g(28))+L(38,g(26),38,g(0))+L(64,g(26),64,g(0))+L(32,g(29),8,g(36))+L(68,g(28),96,g(36))),
+ dead_bug:W(H(22,g(4))+L(28,g(4),60,g(4))+L(36,g(5),36,g(26))+L(54,g(4),60,g(20))+L(60,g(20),72,g(20))+A(42,g(30),50,g(42))),
+ hundred:W(H(18,g(6))+L(24,g(6),52,g(6))+L(30,g(8),14,g(14))+L(52,g(6),60,g(20))+L(60,g(20),76,g(20))+A(20,g(20),20,g(6))),
+ glute_bridge:W(H(16,g(6))+L(22,g(6),52,g(24))+L(52,g(24),66,g(12))+L(66,g(12),66,g(0))+L(26,g(7),40,g(2))+A(44,g(30),44,g(44))),
+ band_bridge:W(H(16,g(6))+L(22,g(6),52,g(24))+L(52,g(24),66,g(12))+L(66,g(12),66,g(0))+L(52,g(24),70,g(22))+L(70,g(22),74,g(10))+B(66,g(12),74,g(12))+A(78,g(16),88,g(22))),
+ cat_cow:W(H(26,g(28))+C(32,g(30),49,g(44),66,g(30))+L(36,g(28),36,g(0))+L(62,g(28),62,g(0))+A(49,g(48),49,g(58))),
+ down_dog:W(H(28,g(16))+L(32,g(20),57,g(52))+L(57,g(52),94,g(2))+L(34,g(18),26,g(0))+A(57,g(58),57,g(66))),
+ forward_fold:W(L(56,g(0),56,g(34))+L(56,g(34),46,g(16))+H(42,g(12))+L(50,g(20),50,g(2))+A(30,g(24),30,g(10))),
+ warrior2:W(H(52,g(54))+L(52,g(48),52,g(30))+L(52,g(30),34,g(16))+L(34,g(16),34,g(0))+L(52,g(30),82,g(0))+L(22,g(42),82,g(42))),
+ chair:W(H(44,g(50))+L(44,g(44),46,g(28))+L(46,g(28),36,g(16))+L(36,g(16),38,g(0))+L(44,g(42),56,g(60))+A(66,g(38),66,g(24))),
+ childs_pose:W(L(66,g(12),86,g(2))+L(66,g(12),34,g(6))+H(28,g(6))+L(34,g(7),12,g(4))),
+ cobra:W(L(52,g(4),94,g(4))+C(52,g(4),42,g(16),34,g(24))+H(30,g(28))+L(38,g(20),38,g(2))+A(24,g(32),24,g(44))),
+ tree:W(H(48,g(58))+L(48,g(52),48,g(30))+L(48,g(30),48,g(0))+L(48,g(30),66,g(20))+L(66,g(20),50,g(14))+L(46,g(48),44,g(66))+L(50,g(48),52,g(66))),
+ low_lunge:W(H(52,g(52))+L(52,g(46),52,g(26))+L(52,g(26),34,g(18))+L(34,g(18),34,g(0))+L(52,g(26),74,g(4))+L(74,g(4),94,g(2))+L(52,g(44),60,g(60))),
+ seated_twist:W(H(48,g(34))+L(48,g(28),50,g(4))+L(50,g(4),76,g(4))+L(50,g(4),62,g(18))+L(62,g(18),62,g(2))+L(46,g(24),66,g(16))+A(30,g(30),22,g(20))),
+ roll_up:W(H(34,g(26))+C(40,g(22),56,g(18),68,g(4))+L(68,g(4),100,g(4))+L(40,g(24),18,g(30))+A(20,g(38),34,g(44))),
+ bicycle:W(H(18,g(10))+L(24,g(10),52,g(10))+L(52,g(10),90,g(16))+L(52,g(10),44,g(24))+L(44,g(24),58,g(28))+L(28,g(12),42,g(22))),
+ leg_raise:W(H(16,g(6))+L(22,g(6),56,g(6))+L(56,g(6),58,g(40))+L(26,g(7),42,g(2))+A(72,g(34),72,g(16))),
+ side_leg_lift:W(H(16,g(10))+L(22,g(10),56,g(10))+L(56,g(10),92,g(6))+L(56,g(10),90,g(26))+A(100,g(14),100,g(28))),
+ teaser:W(H(30,g(34))+L(34,g(30),52,g(6))+L(52,g(6),84,g(30))+L(36,g(28),66,g(30))),
+ band_pull:W(H(46,g(56))+L(46,g(50),46,g(30))+L(46,g(30),38,g(0))+L(46,g(30),54,g(0))+L(46,g(46),22,g(46))+L(46,g(46),70,g(46))+B(22,g(46),70,g(46))+A(18,g(56),6,g(56))+A(74,g(56),86,g(56))),
+ band_row:W(L(14,g(0),14,g(60),GRAY,3)+H(58,g(52))+L(58,g(46),58,g(28))+L(58,g(28),50,g(0))+L(58,g(28),66,g(0))+L(56,g(42),40,g(34))+B(14,g(34),40,g(34))+A(74,g(38),86,g(38))),
+ band_squat:W(H(48,g(52))+L(48,g(46),50,g(28))+L(50,g(28),38,g(16))+L(38,g(16),36,g(0))+L(50,g(28),62,g(16))+L(62,g(16),64,g(0))+B(38,g(16),62,g(16))+A(32,g(24),22,g(24))+A(68,g(24),78,g(24))),
+ clamshell:W(H(14,g(10))+L(20,g(10),52,g(10))+L(52,g(10),68,g(2))+L(68,g(2),82,g(8))+L(52,g(10),70,g(20))+L(70,g(20),84,g(16))+B(60,g(6),62,g(16))+A(90,g(24),96,g(34))),
+ band_press:W(H(46,g(56))+L(46,g(50),46,g(30))+L(46,g(30),46,g(0))+L(46,g(48),58,g(64))+B(50,g(0),58,g(64))+A(70,g(50),70,g(64))),
+ band_hinge:W(L(14,g(0),14,g(50),GRAY,3)+H(60,g(44))+L(64,g(40),74,g(28))+L(74,g(28),74,g(0))+L(62,g(38),42,g(30))+B(14,g(28),42,g(30))+A(86,g(38),94,g(48))),
+ savasana:W(H(18,g(6))+L(24,g(4),96,g(4))+L(30,g(5),48,g(1))),
+ reach_up:W(H(48,g(58))+L(48,g(52),48,g(28))+L(48,g(28),48,g(0))+L(46,g(50),40,g(68))+L(50,g(50),56,g(68))+A(70,g(50),70,g(64)))
+};
+
+var DAYS=[
+{name:"Day 1",sub:"Core + Planks",ex:[
+["cat_cow","Cat-Cow","On all fours. Inhale and drop your belly, lifting chest and tailbone; exhale and round your spine toward the ceiling. Warms up the whole back.","Warm-up"],
+["forearm_plank","Forearm Plank","Elbows under shoulders, body in one long line from head to heels. Squeeze glutes, tuck ribs down. Drop to knees if hips start to sag.","Breathe throughout"],
+["dead_bug","Dead Bug","On your back, arms reaching up, knees stacked over hips at 90 degrees. Slowly lower opposite arm and leg, keeping lower back pressed into the mat.",""],
+["bird_dog","Bird Dog","From all fours, extend opposite arm and leg until level with your spine. Hold 2 seconds, switch. Imagine balancing a glass of water on your lower back.",""],
+["side_plank","Side Plank","On your forearm, feet stacked or staggered, hips lifted high. Hold one side per round, then switch. Drop the bottom knee down for an easier version.","Switch sides each round"],
+["glute_bridge","Glute Bridge","Feet hip-width, knees bent. Press through heels and lift hips into a straight line from knee to shoulder. Squeeze at the top, lower one vertebra at a time.",""]]},
+
+{name:"Day 2",sub:"Yoga Flow",ex:[
+["reach_up","Mountain to Reach","Stand tall, feet grounded. Inhale sweeping arms overhead, exhale drawing hands to heart. Set your breath rhythm for the whole practice.","Warm-up"],
+["forward_fold","Forward Fold","Hinge from your hips and let your head hang heavy. Soft bend in the knees. Let gravity do the work — don't pull.",""],
+["down_dog","Downward Dog","Hands and feet grounded, hips lifted high into an upside-down V. Press the floor away, let your heels reach down. Pedal the feet to warm up calves.",""],
+["warrior2","Warrior II","Front knee bent over the ankle, back foot turned out, arms reaching long in both directions. Gaze past your front hand. Hold one side per round.","Switch sides each round"],
+["chair","Chair Pose","Feet together, sit hips back and down, arms reaching up alongside your ears. Weight in your heels — you should be able to wiggle your toes.",""],
+["childs_pose","Child's Pose","Knees wide, big toes touching, hips back toward heels, arms stretched forward. Rest your forehead down and breathe into your back ribs.","Rest pose"]]},
+
+{name:"Day 3",sub:"Band Strength",ex:[
+["band_pull","Band Pull-Apart","Hold the long band in front of you at shoulder height. Pull your hands apart, squeezing shoulder blades together. Slow on the return.","Long band"],
+["band_row","Band Row","Anchor the band at chest height (a door handle works). Arms straight, then pull elbows back past your ribs. Chest lifts as you pull.","Long band"],
+["band_squat","Banded Squat","Loop band just above the knees. Sit hips back into a squat while actively pressing knees outward against the band.","Loop band"],
+["clamshell","Clamshell","Loop band above knees, lie on your side with knees bent and stacked. Keep feet together and open the top knee. Hold one side per round.","Loop band &middot; switch sides"],
+["band_bridge","Banded Glute Bridge","Loop band above knees. Lift into a bridge, then press knees out against the band and hold. Glutes do the work, not the lower back.","Loop band"],
+["band_press","Band Overhead Press","Stand on one end of the long band, hold the other at your shoulder. Press straight overhead, resist slowly on the way down. Ribs stay down.","Long band"]]},
+
+{name:"Day 4",sub:"Pilates Core",ex:[
+["hundred","The Hundred","On your back, legs in tabletop, head and shoulders curled off the mat, arms long by your sides. Pump the arms small and fast, breathing in for 5, out for 5.",""],
+["roll_up","Roll-Up","Lying flat, arms overhead. Peel your spine off the mat one vertebra at a time to reach past your toes, then roll back down just as slowly.",""],
+["bicycle","Single-Leg Stretch","Curled up, one knee draws in as the other extends long. Opposite elbow reaches toward the bent knee. Slow and controlled, not a race.",""],
+["leg_raise","Double-Leg Lower","Legs straight up toward the ceiling, lower back pressed down. Lower both legs only as far as you can without your back arching, then lift.",""],
+["teaser","Teaser Hold","Balance on your sit bones in a V shape, legs lifted, arms reaching alongside. Bend the knees or hold behind the thighs to modify.","Modify freely"],
+["plank_reach","Plank Reach","From a forearm plank, reach one arm straight forward without letting your hips twist. Alternate arms slowly.",""]]},
+
+{name:"Day 5",sub:"Mobility &amp; Restore",ex:[
+["cat_cow","Cat-Cow","Slow and luxurious today. Let each movement take a full breath.","Warm-up"],
+["low_lunge","Low Lunge","Step one foot forward, lower the back knee to the mat, sink hips forward. Feel the stretch across the front of the back hip. Hold one side per round.","Switch sides each round"],
+["cobra","Cobra","Lie face down, hands under shoulders, lift chest using your back more than your arms. Keep elbows soft and shoulders away from your ears.",""],
+["tree","Tree Pose","Stand on one leg, other foot to the inner calf or thigh (never the knee). Hands at heart or overhead. Use a wall if you need it.","Switch sides each round"],
+["seated_twist","Seated Twist","Sit tall, cross one foot over the opposite thigh, and twist gently toward the top knee. Lengthen on the inhale, twist a little more on the exhale.","Switch sides each round"],
+["savasana","Rest &amp; Breathe","Lie flat, arms relaxed, eyes closed. Long slow exhales. This counts — don't skip it.","Recovery"]]}
+];
+
+var tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+for(var i=0;i<DAYS.length;i++){(function(d,idx){
+  var t=document.createElement("button");
+  t.className="tab"+(idx===0?" active":"");
+  t.innerHTML=d.name+"<small>"+d.sub+"</small>";
+  t.onclick=function(){
+    var a=document.querySelectorAll(".tab"),b=document.querySelectorAll(".panel"),k;
+    for(k=0;k<a.length;k++){a[k].className="tab";}
+    for(k=0;k<b.length;k++){b[k].className="panel";}
+    t.className="tab active";
+    document.getElementById("panel"+idx).className="panel active";
+    window.scrollTo(0,0);
+  };
+  tabs.appendChild(t);
+  var p=document.createElement("section");
+  p.className="panel"+(idx===0?" active":"");
+  p.id="panel"+idx;
+  var h='<div class="daytitle">'+d.name+' - '+d.sub+'</div><div class="daysub">6 movements &middot; 3 rounds &middot; 45s hold / 15s rest</div>';
+  for(var j=0;j<d.ex.length;j++){
+    var e=d.ex[j];
+    var chipCls=(e[3].toLowerCase().indexOf("band")>-1)?"chip band":"chip";
+    h+='<article class="card"><div class="figwrap">'+FIGS[e[0]]+'</div><div class="body"><h3>'+e[1]+'</h3><p class="cue">'+e[2]+'</p>'+(e[3]?'<span class="'+chipCls+'">'+e[3]+'</span>':'')+'</div></article>';
+  }
+  p.innerHTML=h;
+  panels.appendChild(p);
+})(DAYS[i],i);}
+
+var WORK=45,REST=15,EXC=6,ROUNDS=3;
+var timer=null,remaining=WORK,phase="ready",exIdx=0,round=1;
+var clock=document.getElementById("clock"),phaseEl=document.getElementById("phase"),roundEl=document.getElementById("roundlbl");
+var startBtn=document.getElementById("startBtn"),resetBtn=document.getElementById("resetBtn");
+var actx=null;
+function beep(f){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();}var o=actx.createOscillator(),gn=actx.createGain();o.frequency.value=f;o.connect(gn);gn.connect(actx.destination);gn.gain.setValueAtTime(0.2,actx.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.14);o.start();o.stop(actx.currentTime+0.14);}catch(e){}}
+function paint(){
+  clock.textContent=remaining;
+  document.body.className=(phase==="work"?"work":(phase==="rest"?"rest":""));
+  if(phase==="ready"){phaseEl.textContent="Ready";roundEl.innerHTML="45s hold / 15s rest &middot; tap start";}
+  else if(phase==="done"){phaseEl.textContent="Complete";roundEl.textContent="Finish in child's pose or savasana";}
+  else{phaseEl.textContent=(phase==="work"?"Hold":"Rest");roundEl.textContent="Movement "+(exIdx+1)+"/"+EXC+" - Round "+round+"/"+ROUNDS;}
+}
+function tick(){
+  remaining--;
+  if(remaining<=0){
+    if(phase==="work"){phase="rest";remaining=REST;beep(440);}
+    else{
+      exIdx++;
+      if(exIdx>=EXC){exIdx=0;round++;}
+      if(round>ROUNDS){phase="done";clearInterval(timer);timer=null;startBtn.textContent="Start";beep(660);paint();return;}
+      phase="work";remaining=WORK;beep(660);
+    }
+  }
+  paint();
+}
+startBtn.onclick=function(){
+  if(timer){clearInterval(timer);timer=null;startBtn.textContent="Resume";return;}
+  if(phase==="ready"||phase==="done"){phase="work";remaining=WORK;exIdx=0;round=1;beep(660);}
+  timer=setInterval(tick,1000);startBtn.textContent="Pause";paint();
+};
+resetBtn.onclick=function(){clearInterval(timer);timer=null;phase="ready";remaining=WORK;exIdx=0;round=1;startBtn.textContent="Start";paint();};
+paint();
+
+var DAY_NAMES=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],KEY="practice-week";
+var week=[false,false,false,false,false,false,false];
+try{var raw=localStorage.getItem(KEY);if(raw){var pj=JSON.parse(raw);if(pj&&pj.length===7){week=pj;}}}catch(e){}
+function saveWeek(){try{localStorage.setItem(KEY,JSON.stringify(week));}catch(e){}}
+function todayIdx(){return (new Date().getDay()+6)%7;}
+function renderWeek(){
+  var row=document.getElementById("weekrow"),ti=todayIdx(),n=0;
+  row.innerHTML="";
+  for(var i=0;i<7;i++){(function(i){
+    var b=document.createElement("button");
+    b.className="daybtn"+(week[i]?" done":"")+(i===ti?" today":"");
+    b.innerHTML='<span class="d">'+DAY_NAMES[i]+'</span><span class="m">'+(week[i]?"&#10003;":"&middot;")+'</span>';
+    b.setAttribute("aria-pressed",week[i]?"true":"false");
+    b.onclick=function(){week[i]=!week[i];saveWeek();renderWeek();};
+    row.appendChild(b);
+  })(i);}
+  for(var k=0;k<7;k++){if(week[k]){n++;}}
+  document.getElementById("weekcount").textContent=n+" / 5 days";
+  var s=document.getElementById("streaklbl");
+  if(n===0){s.textContent="Tap a day when you finish a practice.";}
+  else if(n>=5){s.textContent="Week complete - all 5 practices done.";}
+  else{s.textContent=(5-n)+" more to complete the week.";}
+}
+document.getElementById("clearWeek").onclick=function(){week=[false,false,false,false,false,false,false];saveWeek();renderWeek();};
+renderWeek();
+</script>
+</body>
+</html>
